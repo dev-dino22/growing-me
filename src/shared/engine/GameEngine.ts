@@ -20,6 +20,9 @@ export class GameEngine {
   }
 
   addNode(node: GameNode): void {
+    for (const src of node.requiredSources()) {
+      this.#resources.load(src);
+    }
     this.#nodes.set(node.id, node);
     this.#sortDirty = true;
   }
@@ -36,19 +39,24 @@ export class GameEngine {
 
   /**
    * 한 프레임 실행.
-   * @param ctx  2D 컨텍스트 (logical 좌표)
+   * @param context  2D 컨텍스트 (logical 좌표)
    * @param dt   초 단위 델타 타임
    * @param w    logical 폭
    * @param h    logical 높이
    */
-  step(ctx: CanvasRenderingContext2D, dt: number, w: number, h: number): void {
+  step(
+    context: CanvasRenderingContext2D,
+    dt: number,
+    w: number,
+    h: number,
+  ): void {
     if (this.#sortDirty) {
       this.#sorted = Array.from(this.#nodes.values());
       this.#sorted.sort((a, b) => a.zIndex - b.zIndex);
       this.#sortDirty = false;
     }
 
-    ctx.clearRect(0, 0, w, h);
+    context.clearRect(0, 0, w, h);
 
     const getImage: ImageGetter = (src) => this.#resources.get(src);
 
@@ -56,9 +64,9 @@ export class GameEngine {
       const node = this.#sorted[i];
       if (!node.visible) continue;
       node.update?.(dt);
-      ctx.save();
-      node.draw(ctx, getImage);
-      ctx.restore();
+      context.save();
+      node.draw(context, getImage);
+      context.restore();
     }
   }
 

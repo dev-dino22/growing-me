@@ -2,7 +2,7 @@
 
 import type { GameNode, ImageGetter } from "../types";
 
-export interface BackgroundNodeInit {
+interface BackgroundNodeInit {
   id: string;
   src: string;
   zIndex?: number;
@@ -15,26 +15,29 @@ export class BackgroundNode implements GameNode {
   zIndex: number;
   visible = true;
 
-  private src: string;
-  private lw: number;
-  private lh: number;
+  #src: string;
+  #logicalWidth: number;
+  #logicalHeight: number;
 
   constructor(init: BackgroundNodeInit) {
     this.id = init.id;
     this.zIndex = init.zIndex ?? 0;
-    this.src = init.src;
-    this.lw = init.logicalWidth;
-    this.lh = init.logicalHeight;
+    this.#src = init.src;
+    this.#logicalWidth = init.logicalWidth;
+    this.#logicalHeight = init.logicalHeight;
   }
 
-  /** src 변경 */
+  requiredSources(): string[] {
+    return [this.#src];
+  }
+
   setSrc(src: string): void {
-    this.src = src;
+    this.#src = src;
   }
 
-  draw(ctx: CanvasRenderingContext2D, getImage: ImageGetter): void {
-    const img = getImage(this.src);
-    if (!img) return; // 아직 로드 중
-    ctx.drawImage(img, 0, 0, this.lw, this.lh);
+  draw(context: CanvasRenderingContext2D, getImage: ImageGetter): void {
+    const img = getImage(this.#src);
+    if (!img) return;
+    context.drawImage(img, 0, 0, this.#logicalWidth, this.#logicalHeight);
   }
 }

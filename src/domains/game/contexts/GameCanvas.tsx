@@ -1,17 +1,12 @@
-import { useCallback, useEffect, useMemo, useRef, type ReactNode } from "react";
-import { GameEngine } from "../../../shared/engine/GameEngine";
-import { ResourceStore } from "../../../shared/engine/ResourceStore";
-
-import { useSingleton } from "../../../shared/hooks/useSingleton";
+import { useMemo, useRef, type ReactNode } from "react";
 import { useCanvasBitmapSize } from "../../../shared/hooks/useCanvasBitmapSize";
-import { useRafLoop } from "../hooks/useRafLoop";
 import { usePixelPerfectCanvasFit } from "../../../shared/hooks/usePixelPerfectCanvasFit";
-import {
-  GameCanvasCtx,
-  type GameCanvasContextValue,
-} from "./GameCanvasContext";
+import { GameCanvasContext, type GameCanvasValue } from "./useGameCanvas";
+import { useGameEngine } from "../hooks/useGameEngine";
+import { useCanvasContext2D } from "../hooks/useCanvasContext2D";
+import { useGameLoop } from "../hooks/useGameLoop";
 
-export interface GameCanvasProps {
+export interface Props {
   logicalWidth: number;
   logicalHeight: number;
   displayHeight: number;
@@ -23,15 +18,13 @@ export function GameCanvas({
   logicalHeight,
   displayHeight,
   children,
-}: GameCanvasProps) {
+}: Props) {
   const canvasRef = useRef<HTMLCanvasElement>(null);
   const wrapperRef = useRef<HTMLDivElement>(null);
 
-  const resources = useSingleton(() => new ResourceStore());
-  const engine = useSingleton(() => new GameEngine(resources));
+  const engine = useGameEngine();
 
   useCanvasBitmapSize(canvasRef, logicalWidth, logicalHeight);
-
   usePixelPerfectCanvasFit({
     wrapperRef,
     canvasRef,
@@ -40,41 +33,16 @@ export function GameCanvas({
     displayHeight,
   });
 
-  const ctxRef = useRef<CanvasRenderingContext2D | null>(null);
+  const contextRef = useCanvasContext2D(canvasRef);
+  useGameLoop(engine, contextRef, logicalWidth, logicalHeight);
 
-  useEffect(() => {
-    const canvas = canvasRef.current;
-    if (!canvas) return;
-    const ctx = canvas.getContext("2d");
-    if (!ctx) return;
-    ctx.imageSmoothingEnabled = false;
-    ctxRef.current = ctx;
-  }, []);
-
-  const tick = useCallback(
-    (dt: number) => {
-      const ctx = ctxRef.current;
-      if (!ctx) return;
-      engine.step(ctx, dt, logicalWidth, logicalHeight);
-    },
-    [engine, logicalWidth, logicalHeight],
-  );
-
-  useRafLoop(tick);
-
-  useEffect(() => {
-    return () => {
-      engine.clear();
-    };
-  }, [engine]);
-
-  const ctxValue = useMemo<GameCanvasContextValue>(
+  const contextValue = useMemo<GameCanvasValue>(
     () => ({ engine, logicalWidth, logicalHeight }),
     [engine, logicalWidth, logicalHeight],
   );
 
   return (
-    <GameCanvasCtx.Provider value={ctxValue}>
+    <GameCanvasContext.Provider value={contextValue}>
       <div
         ref={wrapperRef}
         css={{
@@ -95,6 +63,6 @@ export function GameCanvas({
         />
       </div>
       {children}
-    </GameCanvasCtx.Provider>
+    </GameCanvasContext.Provider>
   );
 }

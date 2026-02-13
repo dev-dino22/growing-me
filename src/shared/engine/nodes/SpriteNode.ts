@@ -1,14 +1,14 @@
-/* ─── SpriteNode: 스프라이트시트 기반 애니메이션 노드 ─── */
-
 import type { GameNode, ImageGetter, SpriteSheetDef } from "../types";
 import { AnimationPlayer } from "../AnimationPlayer";
 
-export interface SpriteNodeInit {
+interface SpriteNodeInit {
   id: string;
   sheet: SpriteSheetDef;
   x: number;
   y: number;
   zIndex?: number;
+  visible?: boolean;
+  playing?: boolean;
 }
 
 export class SpriteNode implements GameNode {
@@ -28,12 +28,22 @@ export class SpriteNode implements GameNode {
     this.x = init.x;
     this.y = init.y;
     this.#sheet = init.sheet;
+    this.visible = init.visible ?? true;
 
     this.#animation = new AnimationPlayer(
       init.sheet.frameCount,
       init.sheet.frameDuration ?? 0.1,
       init.sheet.loop ?? true,
+      init.playing ?? true,
     );
+  }
+
+  setPlaying(playing: boolean): void {
+    if (playing) {
+      this.#animation.play();
+    } else {
+      this.#animation.stop();
+    }
   }
 
   play(): void {
@@ -70,6 +80,10 @@ export class SpriteNode implements GameNode {
     );
   }
 
+  requiredSources(): string[] {
+    return [this.#sheet.src];
+  }
+
   setPosition(x: number, y: number): void {
     this.x = x;
     this.y = y;
@@ -79,14 +93,14 @@ export class SpriteNode implements GameNode {
     this.#animation.update(dt);
   }
 
-  draw(ctx: CanvasRenderingContext2D, getImage: ImageGetter): void {
+  draw(context: CanvasRenderingContext2D, getImage: ImageGetter): void {
     const img = getImage(this.#sheet.src);
     if (!img) return;
 
     const { frameWidth, frameHeight } = this.#sheet;
     const sx = this.#animation.frameIndex * frameWidth;
 
-    ctx.drawImage(
+    context.drawImage(
       img,
       sx,
       0,

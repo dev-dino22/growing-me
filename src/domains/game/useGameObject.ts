@@ -1,4 +1,4 @@
-import { useEffect, useRef, useState } from "react";
+import { useEffect, useEffectEvent, useState } from "react";
 import type { GameEngine } from "../../shared/engine/GameEngine";
 import type { GameNode } from "../../shared/engine/types";
 
@@ -22,10 +22,11 @@ export function useGameObject<T extends GameNode = GameNode>(
   factory: () => T | null,
   deps: readonly unknown[],
 ): T | null {
-  const idRef = useRef(id);
-  idRef.current = id;
-
   const [node, setNode] = useState<T | null>(null);
+
+  const onCleanup = useEffectEvent(() => {
+    engine.removeNode(id);
+  });
 
   useEffect(() => {
     const created = factory();
@@ -35,7 +36,7 @@ export function useGameObject<T extends GameNode = GameNode>(
     }
     return () => {
       setNode(null);
-      engine.removeNode(idRef.current);
+      onCleanup();
     };
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [engine, id, ...deps]);

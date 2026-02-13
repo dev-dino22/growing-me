@@ -1,11 +1,8 @@
-/* ─── useRafLoop: rAF 루프 + dt 계산/clamp ─── */
-
-import { useEffect, useRef } from "react";
+import { useEffect, useEffectEvent } from "react";
 
 export interface RafLoopOptions {
   /** dt 최대값 (밀리초). 기본 100 */
   maxDtMs?: number;
-  /** 루프 활성화 여부. 기본 true */
   enabled?: boolean;
 }
 
@@ -15,7 +12,7 @@ export interface RafLoopOptions {
  * @param callback  매 프레임 호출. dt 는 초 단위.
  * @param options   maxDtMs, enabled
  *
- * callback 은 ref 로 잡아서 deps 변경 시 루프를 재시작하지 않는다.
+ * callback 은 useEffectEvent 로 감싸서 deps 변경 시 루프를 재시작하지 않는다.
  * enabled 가 false 면 루프를 정지한다.
  */
 export function useRafLoop(
@@ -24,9 +21,9 @@ export function useRafLoop(
 ): void {
   const { maxDtMs = 100, enabled = true } = options;
 
-  // callback 을 ref 로 잡아서 루프 재시작 없이 항상 최신 함수를 호출한다.
-  const cbRef = useRef(callback);
-  cbRef.current = callback;
+  const onTick = useEffectEvent((dt: number) => {
+    callback(dt);
+  });
 
   useEffect(() => {
     if (!enabled) return;
@@ -48,7 +45,7 @@ export function useRafLoop(
 
       if (dt > maxDt) dt = maxDt;
 
-      cbRef.current(dt);
+      onTick(dt);
     };
 
     rafId = requestAnimationFrame(loop);

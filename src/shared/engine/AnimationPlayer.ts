@@ -1,4 +1,4 @@
-export type AnimationState = "idle" | "playing" | "finished";
+type AnimationState = "idle" | "playing" | "finished";
 
 export class AnimationPlayer {
   #frameCount: number;
@@ -10,10 +10,19 @@ export class AnimationPlayer {
 
   onFinish: (() => void) | null = null;
 
-  constructor(frameCount: number, frameDuration: number, loop: boolean) {
+  constructor(
+    frameCount: number,
+    frameDuration: number,
+    loop: boolean,
+    autoPlay = true,
+  ) {
     this.#frameCount = frameCount;
     this.#frameDuration = frameDuration;
     this.#loop = loop;
+
+    if (autoPlay) {
+      this.#state = "playing";
+    }
   }
 
   get state(): AnimationState {

@@ -1,7 +1,7 @@
 import { useEffect, useMemo } from "react";
 import { SpriteNode } from "../../../shared/engine/nodes/SpriteNode";
 import type { SpriteSheetDef } from "../../../shared/engine/types";
-import { useGameCanvasContext } from "../contexts/GameCanvasContext";
+import { useGameCanvas } from "../contexts/useGameCanvas";
 import { useGameObject } from "../useGameObject";
 
 export interface SpriteProps {
@@ -25,7 +25,7 @@ export function Sprite({
   playing = true,
   onAnimationEnd,
 }: SpriteProps) {
-  const { engine } = useGameCanvasContext();
+  const { engine } = useGameCanvas();
 
   const stableSheet = useMemo(
     () => sheet,
@@ -43,22 +43,21 @@ export function Sprite({
   const node = useGameObject<SpriteNode>(
     engine,
     id,
-    () => {
-      const n = new SpriteNode({ id, sheet: stableSheet, x, y, zIndex });
-      n.visible = visible;
-      engine.preload(stableSheet.src);
-      return n;
-    },
+    () =>
+      new SpriteNode({
+        id,
+        sheet: stableSheet,
+        x,
+        y,
+        zIndex,
+        visible,
+      }),
     [stableSheet, x, y, zIndex, visible],
   );
 
   useEffect(() => {
     if (!node) return;
-    if (playing) {
-      node.play();
-    } else {
-      node.stop();
-    }
+    node.setPlaying(playing);
   }, [node, playing]);
 
   useEffect(() => {

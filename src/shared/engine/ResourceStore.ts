@@ -22,7 +22,7 @@ export class ResourceStore {
       };
       img.onerror = () => {
         this.#loading.delete(src);
-        reject(new Error(`Failed to load image: ${src}`));
+        reject(new Error(`이미지를 불러오는 데 실패했습니다: ${src}`));
       };
       img.src = src;
     });
