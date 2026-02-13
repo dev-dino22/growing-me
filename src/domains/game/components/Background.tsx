@@ -17,17 +17,21 @@ export function Background({
   src,
   zIndex = 0,
 }: BackgroundProps) {
-  const { engine, resources, logicalWidth, logicalHeight } =
-    useGameCanvasContext();
+  const { engine, logicalWidth, logicalHeight } = useGameCanvasContext();
 
   useGameObject(
     engine,
     id,
-    () =>
-      new BackgroundNode(
-        { id, src, zIndex, logicalWidth, logicalHeight },
-        resources,
-      ),
+    () => {
+      engine.preload(src);
+      return new BackgroundNode({
+        id,
+        src,
+        zIndex,
+        logicalWidth,
+        logicalHeight,
+      });
+    },
     [src, zIndex, logicalWidth, logicalHeight],
   );
 

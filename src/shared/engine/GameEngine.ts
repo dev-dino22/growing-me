@@ -1,13 +1,23 @@
-import type { GameNode } from "./types";
+import type { ResourceStore } from "./ResourceStore";
+import type { GameNode, ImageGetter } from "./types";
 
 /**
  * 노드를 관리하고 매 프레임 update → draw 파이프라인을 실행하는 엔진.
  */
 export class GameEngine {
-  /* ── 노드 관리 ── */
+  #resources: ResourceStore;
+
   #nodes = new Map<string, GameNode>();
   #sorted: GameNode[] = [];
   #sortDirty = false;
+
+  constructor(resources: ResourceStore) {
+    this.#resources = resources;
+  }
+
+  preload(src: string): void {
+    this.#resources.load(src);
+  }
 
   addNode(node: GameNode): void {
     this.#nodes.set(node.id, node);
@@ -40,12 +50,14 @@ export class GameEngine {
 
     ctx.clearRect(0, 0, w, h);
 
+    const getImage: ImageGetter = (src) => this.#resources.get(src);
+
     for (let i = 0, len = this.#sorted.length; i < len; i++) {
       const node = this.#sorted[i];
       if (!node.visible) continue;
       node.update?.(dt);
       ctx.save();
-      node.draw(ctx);
+      node.draw(ctx, getImage);
       ctx.restore();
     }
   }
@@ -54,5 +66,6 @@ export class GameEngine {
     this.#nodes.clear();
     this.#sorted.length = 0;
     this.#sortDirty = false;
+    this.#resources.clear();
   }
 }

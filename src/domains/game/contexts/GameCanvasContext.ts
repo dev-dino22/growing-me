@@ -1,10 +1,8 @@
 import { createContext, useContext } from "react";
 import type { GameEngine } from "../../../shared/engine/GameEngine";
-import type { ResourceStore } from "../../../shared/engine/ResourceStore";
 
 export interface GameCanvasContextValue {
   engine: GameEngine;
-  resources: ResourceStore;
   logicalWidth: number;
   logicalHeight: number;
 }

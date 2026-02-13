@@ -1,7 +1,7 @@
 /* ─── SpriteNode: 스프라이트시트 기반 애니메이션 노드 ─── */
 
-import type { GameNode, SpriteSheetDef } from "../types";
-import type { ResourceStore } from "../ResourceStore";
+import type { GameNode, ImageGetter, SpriteSheetDef } from "../types";
+import { AnimationPlayer } from "../AnimationPlayer";
 
 export interface SpriteNodeInit {
   id: string;
@@ -19,36 +19,55 @@ export class SpriteNode implements GameNode {
   x: number;
   y: number;
 
-  private resources: ResourceStore;
-  private sheet: SpriteSheetDef;
+  #sheet: SpriteSheetDef;
+  #animation: AnimationPlayer;
 
-  /* 내부 애니메이션 상태 */
-  private elapsed = 0;
-  private frameIndex = 0;
-  private finished = false;
-
-  constructor(init: SpriteNodeInit, resources: ResourceStore) {
+  constructor(init: SpriteNodeInit) {
     this.id = init.id;
     this.zIndex = init.zIndex ?? 1;
     this.x = init.x;
     this.y = init.y;
-    this.sheet = init.sheet;
-    this.resources = resources;
-    this.resources.load(this.sheet.src);
+    this.#sheet = init.sheet;
+
+    this.#animation = new AnimationPlayer(
+      init.sheet.frameCount,
+      init.sheet.frameDuration ?? 0.1,
+      init.sheet.loop ?? true,
+    );
   }
 
-  /** 시트 교체 (동일 src면 무시) */
+  play(): void {
+    this.#animation.play();
+  }
+
+  stop(): void {
+    this.#animation.stop();
+  }
+
+  restart(): void {
+    this.#animation.play();
+  }
+
+  onAnimationEnd(cb: () => void): void {
+    this.#animation.onFinish = cb;
+  }
+
+  offAnimationEnd(): void {
+    this.#animation.onFinish = null;
+  }
+
   setSheet(sheet: SpriteSheetDef): void {
     if (
-      this.sheet.src === sheet.src &&
-      this.sheet.frameCount === sheet.frameCount
+      this.#sheet.src === sheet.src &&
+      this.#sheet.frameCount === sheet.frameCount
     )
       return;
-    this.sheet = sheet;
-    this.elapsed = 0;
-    this.frameIndex = 0;
-    this.finished = false;
-    this.resources.load(sheet.src);
+    this.#sheet = sheet;
+    this.#animation.reset(
+      sheet.frameCount,
+      sheet.frameDuration ?? 0.1,
+      sheet.loop ?? true,
+    );
   }
 
   setPosition(x: number, y: number): void {
@@ -56,42 +75,16 @@ export class SpriteNode implements GameNode {
     this.y = y;
   }
 
-  /** 애니메이션 처음부터 재시작 */
-  restart(): void {
-    this.elapsed = 0;
-    this.frameIndex = 0;
-    this.finished = false;
-  }
-
-  /* ── GameNode 인터페이스 ── */
-
   update(dt: number): void {
-    if (this.finished) return;
-    const dur = this.sheet.frameDuration ?? 0.1;
-    this.elapsed += dt;
-
-    const newFrame = Math.floor(this.elapsed / dur);
-    const maxFrame = this.sheet.frameCount - 1;
-    const loop = this.sheet.loop ?? true;
-
-    if (loop) {
-      this.frameIndex = newFrame % this.sheet.frameCount;
-    } else {
-      if (newFrame >= maxFrame) {
-        this.frameIndex = maxFrame;
-        this.finished = true;
-      } else {
-        this.frameIndex = newFrame;
-      }
-    }
+    this.#animation.update(dt);
   }
 
-  draw(ctx: CanvasRenderingContext2D): void {
-    const img = this.resources.get(this.sheet.src);
+  draw(ctx: CanvasRenderingContext2D, getImage: ImageGetter): void {
+    const img = getImage(this.#sheet.src);
     if (!img) return;
 
-    const { frameWidth, frameHeight } = this.sheet;
-    const sx = this.frameIndex * frameWidth;
+    const { frameWidth, frameHeight } = this.#sheet;
+    const sx = this.#animation.frameIndex * frameWidth;
 
     ctx.drawImage(
       img,

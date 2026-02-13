@@ -1,4 +1,4 @@
-import { useEffect, useRef } from "react";
+import { useEffect, useRef, useState } from "react";
 import type { GameEngine } from "../../shared/engine/GameEngine";
 import type { GameNode } from "../../shared/engine/types";
 
@@ -14,24 +14,31 @@ import type { GameNode } from "../../shared/engine/types";
  * @param id      고유 식별자. 변경되면 기존 노드 제거 후 재등록
  * @param factory 노드를 생성/갱신하는 함수. deps 변경 시마다 호출됨
  * @param deps    factory 를 다시 호출할 의존성 배열
+ * @returns       현재 등록된 노드 (없으면 null)
  */
-export function useGameObject(
+export function useGameObject<T extends GameNode = GameNode>(
   engine: GameEngine,
   id: string,
-  factory: () => GameNode | null,
+  factory: () => T | null,
   deps: readonly unknown[],
-): void {
+): T | null {
   const idRef = useRef(id);
   idRef.current = id;
 
+  const [node, setNode] = useState<T | null>(null);
+
   useEffect(() => {
-    const node = factory();
-    if (node) {
-      engine.addNode(node);
+    const created = factory();
+    setNode(created);
+    if (created) {
+      engine.addNode(created);
     }
     return () => {
+      setNode(null);
       engine.removeNode(idRef.current);
     };
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [engine, id, ...deps]);
+
+  return node;
 }

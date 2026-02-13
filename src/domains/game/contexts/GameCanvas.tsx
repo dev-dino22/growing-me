@@ -27,12 +27,11 @@ export function GameCanvas({
   const canvasRef = useRef<HTMLCanvasElement>(null);
   const wrapperRef = useRef<HTMLDivElement>(null);
 
-  const engine = useSingleton(() => new GameEngine());
   const resources = useSingleton(() => new ResourceStore());
+  const engine = useSingleton(() => new GameEngine(resources));
 
   useCanvasBitmapSize(canvasRef, logicalWidth, logicalHeight);
 
-  /* ── CSS 리사이즈 (정수 배율 우선, 레터박스) ── */
   usePixelPerfectCanvasFit({
     wrapperRef,
     canvasRef,
@@ -41,7 +40,6 @@ export function GameCanvas({
     displayHeight,
   });
 
-  /* ── rAF 루프: imageSmoothingEnabled 는 ctx 획득 시 1회만 설정 ── */
   const ctxRef = useRef<CanvasRenderingContext2D | null>(null);
 
   useEffect(() => {
@@ -67,14 +65,12 @@ export function GameCanvas({
   useEffect(() => {
     return () => {
       engine.clear();
-      resources.clear();
     };
-  }, [engine, resources]);
+  }, [engine]);
 
-  /* ── Context ── */
   const ctxValue = useMemo<GameCanvasContextValue>(
-    () => ({ engine, resources, logicalWidth, logicalHeight }),
-    [engine, resources, logicalWidth, logicalHeight],
+    () => ({ engine, logicalWidth, logicalHeight }),
+    [engine, logicalWidth, logicalHeight],
   );
 
   return (

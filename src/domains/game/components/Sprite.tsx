@@ -1,6 +1,4 @@
-/* ─── <Sprite />: 선언적 스프라이트시트 애니메이션 컴포넌트 ─── */
-
-import { useMemo } from "react";
+import { useEffect, useMemo } from "react";
 import { SpriteNode } from "../../../shared/engine/nodes/SpriteNode";
 import type { SpriteSheetDef } from "../../../shared/engine/types";
 import { useGameCanvasContext } from "../contexts/GameCanvasContext";
@@ -13,11 +11,10 @@ export interface SpriteProps {
   y: number;
   zIndex?: number;
   visible?: boolean;
+  playing?: boolean;
+  onAnimationEnd?: () => void;
 }
 
-/**
- * DOM 을 렌더하지 않고 엔진에 SpriteNode 를 등록한다.
- */
 export function Sprite({
   id,
   sheet,
@@ -25,10 +22,11 @@ export function Sprite({
   y,
   zIndex = 1,
   visible = true,
+  playing = true,
+  onAnimationEnd,
 }: SpriteProps) {
-  const { engine, resources } = useGameCanvasContext();
+  const { engine } = useGameCanvasContext();
 
-  // sheet 객체가 매 렌더마다 새로 생성되는 걸 방지 (src + frameCount 기준 메모)
   const stableSheet = useMemo(
     () => sheet,
     // eslint-disable-next-line react-hooks/exhaustive-deps
@@ -42,19 +40,34 @@ export function Sprite({
     ],
   );
 
-  useGameObject(
+  const node = useGameObject<SpriteNode>(
     engine,
     id,
     () => {
-      const node = new SpriteNode(
-        { id, sheet: stableSheet, x, y, zIndex },
-        resources,
-      );
-      node.visible = visible;
-      return node;
+      const n = new SpriteNode({ id, sheet: stableSheet, x, y, zIndex });
+      n.visible = visible;
+      engine.preload(stableSheet.src);
+      return n;
     },
     [stableSheet, x, y, zIndex, visible],
   );
+
+  useEffect(() => {
+    if (!node) return;
+    if (playing) {
+      node.play();
+    } else {
+      node.stop();
+    }
+  }, [node, playing]);
+
+  useEffect(() => {
+    if (!node || !onAnimationEnd) return;
+    node.onAnimationEnd(onAnimationEnd);
+    return () => {
+      node.offAnimationEnd();
+    };
+  }, [node, onAnimationEnd]);
 
   return null;
 }
