@@ -1,10 +1,8 @@
-/* ─── engine barrel export ─── */
-
 export { GameEngine } from "./GameEngine";
 export { ResourceStore } from "./ResourceStore";
 export { AnimationPlayer } from "./AnimationPlayer";
 
-export type { GameNode, ImageGetter, SpriteSheetDef } from "./types";
+export type { GameNode, ImageGetter } from "./types";
 
 export { BackgroundNode } from "./nodes/BackgroundNode";
 

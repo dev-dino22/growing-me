@@ -1,5 +1,14 @@
-import type { GameNode, ImageGetter, SpriteSheetDef } from "../types";
+import type { GameNode, ImageGetter } from "../types";
 import { AnimationPlayer } from "../AnimationPlayer";
+
+export interface SpriteSheetDef {
+  src: string;
+  frameCount: number;
+  frameWidth: number;
+  frameHeight: number;
+  frameDuration?: number;
+  loop?: boolean;
+}
 
 interface SpriteNodeInit {
   id: string;

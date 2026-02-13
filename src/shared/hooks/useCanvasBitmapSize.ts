@@ -1,5 +1,3 @@
-/* ─── useCanvasBitmapSize: canvas bitmap 해상도를 고정한다 ─── */
-
 import { useLayoutEffect, type RefObject } from "react";
 
 export function useCanvasBitmapSize(

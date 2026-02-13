@@ -1,10 +1,8 @@
 export { GameCanvas } from "./contexts/GameCanvas";
 
-export { Background } from "./components/Background";
-export type { BackgroundProps } from "./components/Background";
+export { GameBackground } from "./components/GameBackground";
 
-export { Sprite } from "./components/Sprite";
-export type { SpriteProps } from "./components/Sprite";
+export { GameSprite } from "./components/GameSprite";
 
 export { useGameCanvas } from "./contexts/useGameCanvas";
-export { useGameObject } from "./useGameObject";
+export { useGameObject } from "./hooks/useGameObject";

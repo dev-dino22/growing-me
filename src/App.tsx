@@ -1,9 +1,9 @@
 import { useCallback, useState } from "react";
-import { Background, GameCanvas, Sprite } from "./domains/game";
 import Layout from "./shared/components/Layout";
 
 import thiefFemale from "./shared/assets/game/attackSpritesheets/thief-female.png";
 import bgGrassField from "./shared/assets/game/backgrounds/bg-grass-field.png";
+import { GameBackground, GameCanvas, GameSprite } from "./domains/game";
 
 function App() {
   const [attacking, setAttacking] = useState(false);
@@ -20,8 +20,8 @@ function App() {
   return (
     <Layout>
       <GameCanvas logicalWidth={640} logicalHeight={360} displayHeight={280}>
-        <Background src={bgGrassField} />
-        <Sprite
+        <GameBackground src={bgGrassField} />
+        <GameSprite
           id="hero"
           x={60}
           y={200}

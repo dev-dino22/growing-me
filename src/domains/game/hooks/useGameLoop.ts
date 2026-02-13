@@ -1,6 +1,6 @@
 import { useCallback, type RefObject } from "react";
 import type { GameEngine } from "../../../shared/engine/GameEngine";
-import { useRafLoop } from "./useRafLoop";
+import { useRafLoop } from "../../../shared/hooks/useRafLoop";
 
 /**
  * 매 프레임 engine.step() 을 호출하는 게임 루프를 구동한다.

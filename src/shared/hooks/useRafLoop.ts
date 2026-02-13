@@ -8,10 +8,6 @@ export interface RafLoopOptions {
 
 /**
  * requestAnimationFrame 루프를 관리한다.
- *
- * @param callback  매 프레임 호출. dt 는 초 단위.
- * @param options   maxDtMs, enabled
- *
  * callback 은 useEffectEvent 로 감싸서 deps 변경 시 루프를 재시작하지 않는다.
  * enabled 가 false 면 루프를 정지한다.
  */

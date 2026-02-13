@@ -1,10 +1,12 @@
 import { useEffect, useMemo } from "react";
-import { SpriteNode } from "../../../shared/engine/nodes/SpriteNode";
-import type { SpriteSheetDef } from "../../../shared/engine/types";
+import {
+  SpriteNode,
+  type SpriteSheetDef,
+} from "../../../shared/engine/nodes/SpriteNode";
 import { useGameCanvas } from "../contexts/useGameCanvas";
-import { useGameObject } from "../useGameObject";
+import { useGameObject } from "../hooks/useGameObject";
 
-export interface SpriteProps {
+interface Props {
   id: string;
   sheet: SpriteSheetDef;
   x: number;
@@ -15,7 +17,7 @@ export interface SpriteProps {
   onAnimationEnd?: () => void;
 }
 
-export function Sprite({
+export function GameSprite({
   id,
   sheet,
   x,
@@ -24,7 +26,7 @@ export function Sprite({
   visible = true,
   playing = true,
   onAnimationEnd,
-}: SpriteProps) {
+}: Props) {
   const { engine } = useGameCanvas();
 
   const stableSheet = useMemo(
